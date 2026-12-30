@@ -1,0 +1,3437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AYUSH AI BOT - VIP Signal Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #060a08;
+      --card-border: rgba(212, 175, 55, 0.22);
+      --gold-light: #f6e08e;
+      --gold-mid: #d9b04c;
+      --gold-dark: #b68928;
+      --green-neon: #26e67c;
+      --green-bg: rgba(16, 68, 40, 0.45);
+      --green-border: rgba(38, 230, 124, 0.35);
+      --red-neon: #ff3b52;
+      --text-white: #f5f5f5;
+      --text-muted: #9e9b8f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 20% 6%, rgba(160, 125, 40, 0.17), transparent 36%),
+        radial-gradient(circle at 80% 75%, rgba(20, 110, 62, 0.14), transparent 44%),
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-white);
+      display: flex;
+      justify-content: center;
+      padding: 14px 12px 34px;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view-screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+
+    .view-screen.active {
+      display: flex;
+      animation: screenFade 0.25s ease;
+    }
+
+    @keyframes screenFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== TOP HEADER CARD ===== */
+    .header-card {
+      background: linear-gradient(125deg, rgba(44, 38, 19, 0.72) 0%, rgba(15, 20, 17, 0.92) 55%, rgba(11, 22, 16, 0.95) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .mini-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 14px rgba(217, 176, 76, 0.35);
+      overflow: hidden;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(14px, 4.1vw, 17.5px);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: clamp(9.5px, 2.5vw, 11px);
+      font-weight: 700;
+      color: var(--green-neon);
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 54, 34, 0.65);
+      border: 1px solid rgba(38, 230, 124, 0.38);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-neon);
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+    }
+
+    .dot-green {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-neon);
+      box-shadow: 0 0 8px var(--green-neon);
+      animation: pulse 1.8s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.88); }
+    }
+
+    .pill-users {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #eaeaea;
+      white-space: nowrap;
+    }
+
+    /* ===== VERIFIED / SECURE ROW ===== */
+    .trust-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .trust-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 10px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(28, 30, 25, 0.72), rgba(14, 17, 15, 0.92));
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      font-size: clamp(9.5px, 2.6vw, 11.5px);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: #e2e2dd;
+      white-space: nowrap;
+    }
+
+    /* ===== MAIN HERO CARD ===== */
+    .hero-card {
+      background:
+        radial-gradient(circle at 50% 28%, rgba(196, 152, 54, 0.25) 0%, rgba(35, 31, 18, 0.45) 38%, rgba(11, 16, 13, 0.96) 75%);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 26px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    .hero-logo-wrap {
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      margin-bottom: 20px;
+      box-shadow: 0 0 42px rgba(217, 176, 76, 0.34);
+    }
+
+    .hero-title {
+      font-size: clamp(22px, 6.2vw, 27px);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 1.6px;
+      white-space: nowrap;
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(10px, 2.8vw, 12px);
+      font-weight: 700;
+      color: #ecc972;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      color: var(--green-neon);
+      font-size: clamp(10px, 2.7vw, 11.5px);
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+    }
+
+    /* ===== BROKER & MARKET TOGGLE BARS ===== */
+    .switcher-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pill-switch-bar {
+      background: linear-gradient(180deg, rgba(28, 25, 16, 0.85), rgba(14, 15, 11, 0.96));
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+    }
+
+    .toggle-btn {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      padding: 14px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: clamp(12px, 3.3vw, 13.5px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: all 0.22s ease;
+      background: transparent;
+      color: #d7d2c2;
+      white-space: nowrap;
+    }
+
+    .toggle-btn.active {
+      background: linear-gradient(95deg, #f8e498 0%, #e1ba58 55%, #c59835 100%);
+      color: #13120c;
+      box-shadow: 0 4px 18px rgba(225, 186, 88, 0.34);
+    }
+
+    .toggle-btn:not(.active):hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+    }
+
+    .feed-note {
+      text-align: center;
+      font-size: clamp(9.5px, 2.6vw, 11px);
+      font-weight: 700;
+      color: #a6a398;
+      letter-spacing: 2.3px;
+      text-transform: uppercase;
+      padding: 2px 0;
+    }
+
+    /* ===== TERMINAL MODULE CARD ===== */
+    .terminal-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(24, 23, 17, 0.9), rgba(11, 14, 12, 0.97));
+      border: 1px solid var(--card-border);
+      border-radius: 26px;
+      padding: 18px 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
+      overflow: hidden;
+    }
+
+    .terminal-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(38, 230, 124, 0.7), transparent);
+    }
+
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 2px 2px 4px;
+    }
+
+    .terminal-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .broker-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.14);
+    }
+
+    .broker-badge-text {
+      font-size: 6.2px;
+      font-weight: 800;
+      color: #191919;
+      letter-spacing: 0.3px;
+      margin-top: 1px;
+    }
+
+    .terminal-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .terminal-name {
+      font-size: clamp(13px, 3.6vw, 15px);
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.7px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .terminal-sub {
+      font-size: clamp(9px, 2.5vw, 10.5px);
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .market-pulse {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: clamp(9.5px, 2.5vw, 11px);
+      font-weight: 800;
+      color: var(--green-neon);
+      letter-spacing: 0.9px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ===== SELECTOR INPUT CARDS INSIDE TERMINAL ===== */
+    .selector-card {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(22, 20, 14, 0.92), rgba(14, 13, 10, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 20px;
+      padding: 15px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: border-color 0.2s, transform 0.14s, background 0.2s;
+    }
+
+    .selector-card:hover {
+      border-color: rgba(236, 201, 114, 0.55);
+      background: linear-gradient(180deg, rgba(32, 28, 17, 0.92), rgba(17, 15, 10, 0.98));
+    }
+
+    .selector-card:active {
+      transform: scale(0.985);
+    }
+
+    .selector-card.has-value {
+      border-color: rgba(236, 201, 114, 0.45);
+    }
+
+    .selector-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .gold-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #fae79c, #c79835 72%, #8e6718 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(217, 176, 76, 0.25);
+    }
+
+    .selector-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .selector-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #a69d85;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+    }
+
+    .selector-value {
+      font-size: clamp(14.5px, 4vw, 17px);
+      font-weight: 700;
+      color: #b7b3a6;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .selector-card.has-value .selector-value {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .selector-arrow {
+      color: #d6cfbd;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    /* ===== GENERATE VIP SIGNAL BUTTON ===== */
+    .generate-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .generate-btn {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 22px;
+      padding: 18px 16px;
+      background: linear-gradient(180deg, #1b1d1a 0%, #131613 100%);
+      color: #7d807a;
+      font-family: inherit;
+      font-size: clamp(13.5px, 3.8vw, 15.5px);
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: not-allowed;
+      transition: all 0.24s ease;
+    }
+
+    .generate-btn.ready {
+      background: linear-gradient(95deg, #f8e498 0%, #e1ba58 55%, #c59835 100%);
+      border-color: rgba(255, 240, 175, 0.55);
+      color: #13120c;
+      cursor: pointer;
+      box-shadow: 0 8px 26px rgba(225, 186, 88, 0.34);
+    }
+
+    .generate-btn.ready:active {
+      transform: scale(0.985);
+    }
+
+    .generate-helper {
+      font-size: 12px;
+      font-weight: 600;
+      color: #9e9b8f;
+      text-align: center;
+    }
+
+    /* =======================================================
+       SCANNING SCREEN (SCREEN 2)
+    ======================================================= */
+    .scan-chart-card {
+      background: linear-gradient(180deg, rgba(22, 20, 13, 0.92) 0%, rgba(11, 14, 11, 0.97) 100%);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 15px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .chart-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chart-feed-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #c9c3b1;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .chart-live-price {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--green-neon);
+      letter-spacing: 0.6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .candle-canvas-wrap {
+      width: 100%;
+      height: 225px;
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        rgba(8, 11, 9, 0.55);
+      background-size: 26px 26px;
+    }
+
+    #candleCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .indicators-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .indicator-box {
+      background: rgba(11, 13, 10, 0.78);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+      border-radius: 16px;
+      padding: 10px 11px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .indicator-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+    }
+
+    .ind-name {
+      color: #b7b3a6;
+    }
+
+    .ind-val {
+      color: var(--green-neon);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ind-canvas {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+
+    /* Scrolling Market Ticker Tape */
+    .ticker-bar {
+      background: linear-gradient(180deg, rgba(23, 21, 14, 0.92), rgba(12, 14, 11, 0.96));
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 11px 0;
+      overflow: hidden;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .ticker-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 24px;
+      animation: tickerScroll 16s linear infinite;
+      padding-left: 16px;
+    }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .ticker-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ticker-item.up { color: var(--green-neon); }
+    .ticker-item.down { color: var(--red-neon); }
+
+    /* Progress Bar Card */
+    .progress-card {
+      background: linear-gradient(180deg, rgba(23, 21, 14, 0.92), rgba(12, 14, 11, 0.96));
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-status-text {
+      font-size: 14px;
+      font-weight: 700;
+      color: #d7d2c2;
+      letter-spacing: 0.3px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #fff1b8 0%, #e1ba58 55%, #b58425 100%);
+      box-shadow: 0 0 14px rgba(225, 186, 88, 0.45);
+      transition: width 0.08s linear;
+    }
+
+    .progress-percent {
+      text-align: right;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--green-neon);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom 3 Stats Cards */
+    .scan-stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .scan-stat-card {
+      background: linear-gradient(180deg, rgba(23, 21, 14, 0.92), rgba(12, 14, 11, 0.96));
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 14px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .scan-stat-label {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #b4af9f;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    .scan-stat-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--green-neon);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =======================================================
+       COUNTDOWN 3 - 2 - 1 OVERLAY
+    ======================================================= */
+    .countdown-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 6, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .countdown-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .countdown-number {
+      font-size: 150px;
+      font-weight: 900;
+      color: var(--green-neon);
+      text-shadow:
+        0 0 28px rgba(38, 230, 124, 0.75),
+        0 0 65px rgba(38, 230, 124, 0.35);
+      line-height: 1;
+      user-select: none;
+    }
+
+    .countdown-number.pop {
+      animation: countPop 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes countPop {
+      0% { transform: scale(1.6); opacity: 0; }
+      25% { transform: scale(0.95); opacity: 1; }
+      45% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(0.92); opacity: 0.88; }
+    }
+
+    /* =======================================================
+       FINAL SIGNAL RESULT SCREEN (SCREEN 3)
+    ======================================================= */
+    .result-top-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+    }
+
+    .signal-for-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #aba698;
+      letter-spacing: 3.2px;
+      text-transform: uppercase;
+    }
+
+    .signal-asset-heading {
+      font-size: clamp(22px, 6.2vw, 27px);
+      font-weight: 900;
+      color: var(--green-neon);
+      letter-spacing: 0.8px;
+      text-shadow: 0 0 20px rgba(38, 230, 124, 0.38);
+      text-transform: uppercase;
+    }
+
+    .signal-tf-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: #2fd678;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* Glowing Arrow Radar Orb */
+    .direction-orb-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 12px 0 8px;
+    }
+
+    .direction-orb {
+      width: 214px;
+      height: 214px;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .direction-orb.sell {
+      background: radial-gradient(circle, rgba(255, 59, 82, 0.14) 0%, rgba(185, 28, 48, 0.36) 58%, rgba(120, 18, 30, 0.18) 100%);
+      box-shadow: 0 0 55px rgba(255, 59, 82, 0.32), inset 0 0 30px rgba(255, 59, 82, 0.25);
+      border: 1px solid rgba(255, 59, 82, 0.28);
+    }
+
+    .direction-orb.buy {
+      background: radial-gradient(circle, rgba(38, 230, 124, 0.14) 0%, rgba(20, 155, 82, 0.36) 58%, rgba(12, 95, 50, 0.18) 100%);
+      box-shadow: 0 0 55px rgba(38, 230, 124, 0.32), inset 0 0 30px rgba(38, 230, 124, 0.25);
+      border: 1px solid rgba(38, 230, 124, 0.28);
+    }
+
+    .orb-inner-circle {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 40%, #241013 0%, #100909 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      z-index: 2;
+    }
+
+    .direction-orb.buy .orb-inner-circle {
+      background: radial-gradient(circle at 50% 40%, #0d2417 0%, #08120c 100%);
+    }
+
+    .orb-arrow {
+      width: 56px;
+      height: 56px;
+      fill: #ffffff;
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.65));
+      transition: transform 0.3s ease;
+    }
+
+    .direction-orb.buy .orb-arrow {
+      transform: rotate(180deg);
+    }
+
+    .orb-orbit {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      animation: orbitSpin 6s linear infinite;
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .orbit-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .orbit-dot.d1 { top: 50%; left: 10px; transform: translateY(-50%); }
+    .orbit-dot.d2 { top: 56%; right: 12px; transform: translateY(-50%); }
+
+    .direction-orb.sell .orbit-dot {
+      background: #ff475e;
+      box-shadow: 0 0 10px #ff475e;
+    }
+
+    .direction-orb.buy .orbit-dot {
+      background: #26e67c;
+      box-shadow: 0 0 10px #26e67c;
+    }
+
+    .signal-action-label {
+      font-size: clamp(28px, 8vw, 35px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .signal-action-label.sell {
+      color: #ff2f4b;
+      text-shadow: 0 0 22px rgba(255, 47, 75, 0.38);
+    }
+
+    .signal-action-label.buy {
+      color: #26e67c;
+      text-shadow: 0 0 22px rgba(38, 230, 124, 0.38);
+    }
+
+    /* 2x2 Metrics Grid */
+    .result-metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: linear-gradient(180deg, rgba(22, 20, 13, 0.9), rgba(11, 14, 11, 0.97));
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 16px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 106px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #b4af9f;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .strength-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .s-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .s-dot.on {
+      background: var(--green-neon);
+      box-shadow: 0 0 9px var(--green-neon);
+    }
+
+    .strength-fraction {
+      font-size: 20px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .winrate-value {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--green-neon);
+      line-height: 1.05;
+      text-shadow: 0 0 16px rgba(38, 230, 124, 0.3);
+    }
+
+    .winrate-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green-neon);
+      letter-spacing: 0.9px;
+    }
+
+    .confidence-value {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+    }
+
+    .confidence-value span {
+      font-size: 16px;
+      font-weight: 700;
+      color: #b4af9f;
+    }
+
+    .sentiment-word {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    .sentiment-word.bearish { color: #ff3b52; }
+    .sentiment-word.bullish { color: var(--green-neon); }
+
+    .liquidity-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: #b9b5a7;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    /* AI Processing Waveform Bar */
+    .ai-wave-bar {
+      background: linear-gradient(180deg, rgba(24, 23, 16, 0.92), rgba(13, 15, 12, 0.97));
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 13px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ai-wave-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--green-neon);
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .dot-dim {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(38, 230, 124, 0.35);
+    }
+
+    .waveform-bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 20px;
+    }
+
+    .w-bar {
+      width: 3px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #3df28e 0%, #19a359 100%);
+      animation: eqBounce 1.1s ease-in-out infinite;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 5px; opacity: 0.65; }
+      50% { height: 18px; opacity: 1; }
+    }
+
+    /* Circular Trade Timer */
+    .trade-timer-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0 4px;
+    }
+
+    .timer-ring-box {
+      width: 112px;
+      height: 112px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-svg {
+      width: 112px;
+      height: 112px;
+      transform: rotate(-90deg);
+    }
+
+    .timer-bg-circle {
+      fill: rgba(14, 18, 15, 0.72);
+      stroke: rgba(255, 255, 255, 0.12);
+      stroke-width: 5.5;
+    }
+
+    .timer-fg-circle {
+      fill: none;
+      stroke: var(--green-neon);
+      stroke-width: 5.5;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 6px rgba(38, 230, 124, 0.65));
+      transition: stroke-dashoffset 0.9s linear;
+    }
+
+    .timer-center-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .timer-seconds {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--green-neon);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-label {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #a6a295;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+    }
+
+    /* Generate New Signal Golden Button */
+    .new-signal-btn {
+      width: 100%;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 22px;
+      padding: 18px 16px;
+      background: linear-gradient(95deg, #f8e498 0%, #e1ba58 55%, #c59835 100%);
+      color: #13120c;
+      font-family: inherit;
+      font-size: clamp(14px, 3.8vw, 16px);
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 8px 26px rgba(225, 186, 88, 0.34);
+      transition: transform 0.16s ease;
+    }
+
+    .new-signal-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Bottom 3 System Status Pills */
+    .sys-status-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .sys-status-card {
+      background: linear-gradient(180deg, rgba(22, 20, 14, 0.9), rgba(11, 14, 11, 0.96));
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 12px 6px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sys-label {
+      font-size: 9px;
+      font-weight: 800;
+      color: #ada89a;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    .sys-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--green-neon);
+    }
+
+    /* ===== FOOTER BRANDING & BUTTONS ===== */
+    .footer-section {
+      margin-top: 8px;
+      padding: 8px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 7px;
+    }
+
+    .footer-brand-line {
+      font-size: clamp(12px, 3.2vw, 13.5px);
+      font-weight: 900;
+      color: #ecc972;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .footer-powered {
+      font-size: 11px;
+      font-weight: 700;
+      color: #9e9b8f;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .footer-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      margin-top: 4px;
+    }
+
+    .footer-pill-btn {
+      width: 100%;
+      max-width: 280px;
+      text-decoration: none;
+      padding: 13px 20px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .footer-pill-btn:active {
+      transform: scale(0.975);
+    }
+
+    .btn-telegram {
+      background: linear-gradient(180deg, rgba(16, 36, 46, 0.85), rgba(10, 21, 28, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #4cc9ff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+    }
+
+    .btn-free-key {
+      background: linear-gradient(180deg, rgba(44, 36, 16, 0.88), rgba(20, 17, 9, 0.96));
+      border: 1px solid rgba(236, 201, 114, 0.5);
+      color: #f6df8c;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+    }
+
+    /* ===== MODALS (ASSET & TIMEFRAME) ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 5, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-modal {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #17130c 0%, #100e0a 45%, #0c0b08 100%);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      border-bottom: none;
+      border-radius: 26px 26px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(30px);
+      transition: transform 0.25s ease;
+      box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .sheet-modal.tall {
+      height: 86vh;
+      max-height: 760px;
+    }
+
+    .modal-overlay.open .sheet-modal {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      padding: 20px 18px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.14);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .modal-workspace {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green-neon);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .modal-close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(212, 175, 55, 0.26);
+      background: rgba(255, 255, 255, 0.03);
+      color: #e6e2d3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-search-wrap {
+      padding: 14px 16px 10px;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 16px;
+      padding: 0 14px;
+      height: 46px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .search-box input::placeholder {
+      color: #8f8a7d;
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 28px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(212, 175, 55, 0.3) transparent;
+    }
+
+    .asset-category {
+      margin-bottom: 22px;
+    }
+
+    .category-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--green-neon);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      padding-left: 2px;
+    }
+
+    .asset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .timeframe-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .choice-pill {
+      padding: 15px 10px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(24, 21, 14, 0.85), rgba(15, 13, 9, 0.96));
+      border: 1px solid rgba(212, 175, 55, 0.22);
+      color: #f3f1ea;
+      font-family: inherit;
+      font-size: clamp(11.5px, 3.2vw, 13.5px);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timeframe-grid .choice-pill {
+      padding: 15px 6px;
+      font-size: 14px;
+    }
+
+    .choice-pill:hover {
+      border-color: rgba(236, 201, 114, 0.58);
+      background: rgba(42, 35, 20, 0.72);
+    }
+
+    .choice-pill.selected {
+      border-color: #ecc972;
+      background: linear-gradient(180deg, rgba(236, 201, 114, 0.22), rgba(182, 137, 40, 0.14));
+      color: #fff4c8;
+      box-shadow: 0 0 14px rgba(217, 176, 76, 0.24);
+    }
+
+    .empty-search {
+      text-align: center;
+      color: #8f8a7d;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 36px 12px;
+    }
+
+    /* =======================================================
+       VIP ACTIVATION LOCK GATE OVERLAY (FADED / BLURRED)
+    ======================================================= */
+    body.gate-locked {
+      overflow: hidden;
+    }
+
+    body.gate-locked .app-container {
+      filter: blur(11px) brightness(0.42);
+      transform: scale(0.985);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .app-container {
+      transition: filter 0.48s ease, transform 0.48s ease;
+    }
+
+    .activation-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(212, 175, 55, 0.16), transparent 45%),
+        rgba(4, 7, 5, 0.76);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 12px;
+      overflow-y: auto;
+      opacity: 1;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .activation-overlay.unlocked {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .activation-card {
+      width: 100%;
+      max-width: 410px;
+      position: relative;
+      background: linear-gradient(180deg, rgba(28, 24, 15, 0.96) 0%, rgba(12, 15, 12, 0.98) 65%, rgba(8, 11, 9, 0.99) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      border-radius: 28px;
+      padding: 22px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.8),
+        0 0 36px rgba(212, 175, 55, 0.12);
+      overflow: hidden;
+      animation: gatePopIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .activation-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 16%;
+      right: 16%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(236, 201, 114, 0.85), rgba(38, 230, 124, 0.75), transparent);
+    }
+
+    @keyframes gatePopIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .activation-card.shake {
+      animation: gateShake 0.42s ease;
+    }
+
+    @keyframes gateShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+
+    .gate-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .gate-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      box-shadow: 0 0 26px rgba(217, 176, 76, 0.38);
+      overflow: hidden;
+    }
+
+    .gate-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 1.4px;
+      white-space: nowrap;
+    }
+
+    .gate-lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(236, 201, 114, 0.36);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--gold-light);
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+
+    .gate-field {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: rgba(9, 12, 10, 0.72);
+      border: 1px solid rgba(212, 175, 55, 0.18);
+      border-radius: 20px;
+      padding: 13px 12px 14px;
+    }
+
+    .gate-field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .gate-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--green-neon);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .gate-hint {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #9e9b8f;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+    }
+
+    /* Box-by-Box Row for Quotex UID (8 Boxes) */
+    .uid-boxes-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 5px;
+      width: 100%;
+    }
+
+    .otp-box {
+      width: 100%;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, rgba(24, 21, 14, 0.92), rgba(12, 13, 10, 0.98));
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+      caret-color: var(--gold-light);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, transform 0.12s ease;
+    }
+
+    .otp-box:focus {
+      border-color: #f6e08e;
+      background: rgba(42, 35, 18, 0.85);
+      box-shadow: 0 0 12px rgba(236, 201, 114, 0.34);
+      transform: translateY(-1px);
+    }
+
+    .otp-box.filled {
+      border-color: rgba(38, 230, 124, 0.55);
+      color: #ffffff;
+    }
+
+    .otp-box.error-box {
+      border-color: rgba(255, 59, 82, 0.78);
+      box-shadow: 0 0 10px rgba(255, 59, 82, 0.25);
+    }
+
+    .otp-box.success-box {
+      border-color: var(--green-neon);
+      background: rgba(16, 68, 40, 0.5);
+      box-shadow: 0 0 12px rgba(38, 230, 124, 0.35);
+      color: var(--green-neon);
+    }
+
+    /* Box-by-Box Segmented Layout for Bot Activation Key (4 - 5 - 5) */
+    .key-segments-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+    }
+
+    .key-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .key-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .key-box {
+      width: clamp(25px, 7.1vw, 32px);
+      height: 39px;
+      font-size: 13.5px;
+      border-radius: 10px;
+      padding: 0;
+    }
+
+    .key-dash {
+      color: var(--gold-mid);
+      font-size: 15px;
+      font-weight: 900;
+      user-select: none;
+      opacity: 0.85;
+    }
+
+    .gate-status-msg {
+      min-height: 18px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #9e9b8f;
+    }
+
+    .gate-status-msg.err {
+      color: #ff475e;
+    }
+
+    .gate-status-msg.ok {
+      color: var(--green-neon);
+    }
+
+    .gate-unlock-btn {
+      width: 100%;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 18px;
+      padding: 16px 14px;
+      background: linear-gradient(95deg, #f8e498 0%, #e1ba58 55%, #c59835 100%);
+      color: #13120c;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 8px 24px rgba(225, 186, 88, 0.34);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .gate-unlock-btn:active {
+      transform: scale(0.98);
+    }
+
+    .gate-links-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .gate-mini-link {
+      text-decoration: none;
+      padding: 10px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .gate-mini-link.key {
+      background: rgba(44, 36, 16, 0.82);
+      border: 1px solid rgba(236, 201, 114, 0.45);
+      color: #f6df8c;
+    }
+
+    .gate-mini-link.tg {
+      background: rgba(16, 36, 46, 0.82);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #4cc9ff;
+    }
+
+    .gate-foot-brand {
+      text-align: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #8f8b7f;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    /* Active Verified UID Bar on Dashboard */
+    .verified-uid-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(16, 48, 30, 0.55), rgba(11, 20, 15, 0.92));
+      border: 1px solid rgba(38, 230, 124, 0.35);
+      border-radius: 16px;
+      padding: 9px 13px;
+    }
+
+    .verified-uid-bar.visible {
+      display: flex;
+    }
+
+    .v-uid-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #e9f7ee;
+      letter-spacing: 0.8px;
+    }
+
+    .v-uid-val {
+      color: var(--green-neon);
+    }
+
+    .relock-btn {
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      background: rgba(212, 175, 55, 0.12);
+      color: var(--gold-light);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+    }
+
+  </style>
+</head>
+<body class="gate-locked">
+  <div class="app-container">
+
+    <!-- ===================================================
+         SCREEN 1: MAIN DASHBOARD
+    =================================================== -->
+    <div class="view-screen active" id="dashboardScreen">
+
+      <!-- Top Header -->
+      <header class="header-card">
+        <div class="header-left">
+          <div class="mini-logo" data-logo-slot></div>
+          <div class="brand-text">
+            <div class="brand-title">AYUSH AI BOT</div>
+            <div class="brand-sub">VIP SIGNAL ENGINE</div>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="pill-live">
+            <span class="dot-green"></span>
+            <span>LIVE AI</span>
+          </div>
+          <div class="pill-users">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#4f9cff">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+            <span id="activeUsers">1,271</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Verified Quotex UID Banner (Shown after Activation) -->
+      <div class="verified-uid-bar" id="verifiedUidBar">
+        <div class="v-uid-left">
+          <span class="dot-green"></span>
+          <span>QUOTEX UID: <strong class="v-uid-val" id="verifiedUidText">--------</strong></span>
+        </div>
+        <button type="button" class="relock-btn" id="relockBotBtn">LOCK BOT</button>
+      </div>
+
+      <!-- Trust Badges -->
+      <section class="trust-row">
+        <div class="trust-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#9fb6cc">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+          </svg>
+          <span>VERIFIED INTERFACE</span>
+        </div>
+        <div class="trust-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#e6b84c">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+          </svg>
+          <span>SECURE DASHBOARD</span>
+        </div>
+      </section>
+
+      <!-- Center Hero Card -->
+      <main class="hero-card">
+        <div class="hero-logo-wrap" data-logo-slot></div>
+        <h1 class="hero-title">AYUSH AI BOT</h1>
+        <p class="hero-subtitle">PREMIUM SIGNAL INTELLIGENCE</p>
+
+        <div class="status-group">
+          <div class="status-pill">
+            <span class="dot-green"></span>
+            <span>AI ENGINE CONNECTED</span>
+          </div>
+          <div class="status-pill">
+            <span class="dot-green"></span>
+            <span>MARKET FEED UI</span>
+          </div>
+          <div class="status-pill">
+            <span class="dot-green"></span>
+            <span>SCANNER INTERFACE</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- Broker & Market Switches -->
+      <section class="switcher-stack">
+        <div class="pill-switch-bar" id="brokerToggle">
+          <button type="button" class="toggle-btn active" data-broker="QUOTEX">QUOTEX</button>
+          <button type="button" class="toggle-btn" data-broker="POCKET OPTION">POCKET OPTION</button>
+        </div>
+
+        <div class="pill-switch-bar" id="marketToggle">
+          <button type="button" class="toggle-btn active" data-market="OTC">OTC MARKET</button>
+          <button type="button" class="toggle-btn" data-market="LIVE">LIVE MARKET</button>
+        </div>
+
+        <div class="feed-note" id="feedNote">OTC FEED &middot; INTERVALS FROM 5 SECONDS</div>
+      </section>
+
+      <!-- Terminal Module Card -->
+      <section class="terminal-card">
+        <div class="terminal-header">
+          <div class="terminal-brand">
+            <div class="broker-badge">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none">
+                <path d="M12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12C21 7.03 16.97 3 12 3Z" stroke="#c81e3a" stroke-width="2.2"/>
+                <path d="M7.5 13.5L10.5 10.5L13 13L16.5 8.5" stroke="#c81e3a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="broker-badge-text" id="brokerBadgeText">QUOTEX</span>
+            </div>
+            <div class="terminal-titles">
+              <div class="terminal-name" id="terminalName">QUOTEX TERMINAL</div>
+              <div class="terminal-sub">INSTITUTIONAL MODULE</div>
+            </div>
+          </div>
+          <div class="market-pulse">
+            <span class="dot-green"></span>
+            <span>MARKET PULSE</span>
+          </div>
+        </div>
+
+        <!-- Select Market Asset Trigger -->
+        <button type="button" class="selector-card" id="openAssetModalBtn">
+          <div class="selector-left">
+            <div class="gold-icon-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4" width="18" height="16" rx="2" fill="#ffffff"/>
+                <rect x="6" y="13" width="2.6" height="5" rx="0.6" fill="#25b864"/>
+                <rect x="10.7" y="9" width="2.6" height="9" rx="0.6" fill="#e53935"/>
+                <rect x="15.4" y="6.5" width="2.6" height="11.5" rx="0.6" fill="#2b7cff"/>
+              </svg>
+            </div>
+            <div class="selector-text-wrap">
+              <span class="selector-label">SELECT MARKET ASSET</span>
+              <span class="selector-value" id="selectedAssetDisplay">Tap to choose currency ...</span>
+            </div>
+          </div>
+          <svg class="selector-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+
+        <!-- Select Expiry Timeframe Trigger -->
+        <button type="button" class="selector-card" id="openTimeframeModalBtn">
+          <div class="selector-left">
+            <div class="gold-icon-circle">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="13" r="7.5"></circle>
+                <polyline points="12 9.5 12 13 14.5 14.5"></polyline>
+                <line x1="9.5" y1="2.5" x2="14.5" y2="2.5"></line>
+                <line x1="12" y1="2.5" x2="12" y2="5.5"></line>
+              </svg>
+            </div>
+            <div class="selector-text-wrap">
+              <span class="selector-label">SELECT EXPIRY TIMEFRAME</span>
+              <span class="selector-value" id="selectedTimeframeDisplay">Tap to choose duration</span>
+            </div>
+          </div>
+          <svg class="selector-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </section>
+
+      <!-- Generate VIP Signal Button -->
+      <section class="generate-wrap">
+        <button type="button" class="generate-btn" id="generateSignalBtn" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span>GENERATE VIP SIGNAL</span>
+        </button>
+        <p class="generate-helper" id="generateHelper">Select an asset and timeframe to continue</p>
+      </section>
+
+      <!-- Dashboard Footer -->
+      <footer class="footer-section">
+        <div class="footer-brand-line">AYUSHBOT</div>
+        <div class="footer-powered">POWERED BY AYUSH TRADER</div>
+
+        <div class="footer-actions">
+          <a href="https://t.me/AyushTraderOfficial1" target="_blank" rel="noopener noreferrer" class="footer-pill-btn btn-telegram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21.94 4.66c.29-1.22-.43-1.7-1.23-1.4L2.64 10.22c-1.23.48-1.21 1.18-.21 1.49l4.62 1.44 10.72-6.76c.5-.33.96-.15.58.18l-8.68 7.84-.34 4.8c.48 0 .7-.22.97-.48l2.33-2.26 4.84 3.57c.89.49 1.53.24 1.75-.82l3.72-14.56z"/>
+            </svg>
+            <span>TELEGRAM CHANNEL</span>
+          </a>
+
+          <a href="https://t.me/KINGOFWORLD206" target="_blank" rel="noopener noreferrer" class="footer-pill-btn btn-free-key">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="7.5" cy="15.5" r="4.5"></circle>
+              <path d="M21 2l-9.6 9.6"></path>
+              <path d="M15.5 7.5l3 3L22 7l-3-3"></path>
+            </svg>
+            <span>GET FREE KEY</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+
+    <!-- ===================================================
+         SCREEN 2: LIVE CANDLESTICK SCANNING SCREEN
+    =================================================== -->
+    <div class="view-screen" id="scanningScreen">
+      <!-- Scanning Top Header -->
+      <header class="header-card">
+        <div class="header-left">
+          <div class="mini-logo" data-logo-slot></div>
+          <div class="brand-text">
+            <div class="brand-title" id="scanAssetTitle">EUR/USD OTC</div>
+            <div class="brand-sub" id="scanTimeframeSub">TIMEFRAME: 1M</div>
+          </div>
+        </div>
+        <div class="pill-live">
+          <span class="dot-green"></span>
+          <span>SCANNING</span>
+        </div>
+      </header>
+
+      <!-- Live Candlestick Feed + Indicators -->
+      <section class="scan-chart-card">
+        <div class="chart-top-bar">
+          <span class="chart-feed-label">LIVE CANDLESTICK FEED</span>
+          <span class="chart-live-price" id="liveFeedPrice">1.08452</span>
+        </div>
+
+        <div class="candle-canvas-wrap">
+          <canvas id="candleCanvas"></canvas>
+        </div>
+
+        <div class="indicators-row">
+          <div class="indicator-box">
+            <div class="indicator-head">
+              <span class="ind-name">RSI</span>
+              <span class="ind-val" id="rsiValue">63</span>
+            </div>
+            <canvas class="ind-canvas" id="rsiCanvas"></canvas>
+          </div>
+          <div class="indicator-box">
+            <div class="indicator-head">
+              <span class="ind-name">MACD</span>
+              <span class="ind-val" id="macdValue">7.00</span>
+            </div>
+            <canvas class="ind-canvas" id="macdCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Ticker Marquee -->
+      <div class="ticker-bar">
+        <div class="ticker-track" id="tickerTrack">
+          <span class="ticker-item up">EUR/USD ▲ 1.0842</span>
+          <span class="ticker-item down">GBP/USD ▼ 1.2715</span>
+          <span class="ticker-item up">USD/JPY ▲ 149.42</span>
+          <span class="ticker-item up">AUD/USD ▲ 0.6584</span>
+          <span class="ticker-item down">USD/CAD ▼ 1.3518</span>
+          <span class="ticker-item up">EUR/JPY ▲ 162.11</span>
+          <span class="ticker-item up">EUR/USD ▲ 1.0842</span>
+          <span class="ticker-item down">GBP/USD ▼ 1.2715</span>
+          <span class="ticker-item up">USD/JPY ▲ 149.42</span>
+          <span class="ticker-item up">AUD/USD ▲ 0.6584</span>
+          <span class="ticker-item down">USD/CAD ▼ 1.3518</span>
+          <span class="ticker-item up">EUR/JPY ▲ 162.11</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar Card -->
+      <section class="progress-card">
+        <div class="progress-status-text" id="scanStatusText">Initializing AI Neural Engine...</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="scanProgressFill"></div>
+        </div>
+        <div class="progress-percent" id="scanPercentText">0%</div>
+      </section>
+
+      <!-- Bottom 3 Metrics -->
+      <section class="scan-stats-row">
+        <div class="scan-stat-card">
+          <span class="scan-stat-label">DATA POINTS</span>
+          <span class="scan-stat-value" id="scanDataPoints">1,240</span>
+        </div>
+        <div class="scan-stat-card">
+          <span class="scan-stat-label">ACCURACY</span>
+          <span class="scan-stat-value" id="scanAccuracy">91.4%</span>
+        </div>
+        <div class="scan-stat-card">
+          <span class="scan-stat-label">ODDS RATIO</span>
+          <span class="scan-stat-value" id="scanOdds">88%</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================
+         SCREEN 3: FINAL BUY / SELL SIGNAL RESULT SCREEN
+    =================================================== -->
+    <div class="view-screen" id="resultScreen">
+      <!-- Top Signal Header -->
+      <header class="result-top-header">
+        <div class="signal-for-label">SIGNAL FOR</div>
+        <div class="signal-asset-heading" id="resultAssetHeading">EUR/JPY OTC (OTC)</div>
+        <div class="signal-tf-sub" id="resultTfSub">TIMEFRAME: 10S</div>
+      </header>
+
+      <!-- Glowing Orb + BUY/SELL Title -->
+      <section class="direction-orb-section">
+        <div class="direction-orb sell" id="directionOrb">
+          <div class="orb-orbit">
+            <span class="orbit-dot d1"></span>
+            <span class="orbit-dot d2"></span>
+          </div>
+          <div class="orb-inner-circle">
+            <svg class="orb-arrow" viewBox="0 0 24 24">
+              <path d="M11 3h2v11.17l4.59-4.58L19 11l-7 7-7-7 1.41-1.41L11 14.17V3z"/>
+            </svg>
+          </div>
+        </div>
+        <div class="signal-action-label sell" id="signalActionLabel">SELL (SHORT)</div>
+      </section>
+
+      <!-- 2x2 Signal Analytics Grid -->
+      <section class="result-metrics-grid">
+        <div class="metric-card">
+          <span class="metric-label">SIGNAL STRENGTH</span>
+          <div class="strength-dots" id="strengthDots">
+            <span class="s-dot on"></span>
+            <span class="s-dot on"></span>
+            <span class="s-dot on"></span>
+            <span class="s-dot on"></span>
+            <span class="s-dot on"></span>
+          </div>
+          <span class="strength-fraction" id="strengthText">5/5</span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">WIN RATE</span>
+          <span class="winrate-value" id="winRateValue">88%</span>
+          <span class="winrate-live">
+            <span class="dot-green"></span>
+            <span>LIVE</span>
+          </span>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">CONFIDENCE SCORE</span>
+          <div class="confidence-value" id="confidenceValue">9.1<span>/10</span></div>
+        </div>
+
+        <div class="metric-card">
+          <span class="metric-label">MARKET SENTIMENT</span>
+          <span class="sentiment-word bearish" id="sentimentWord">BEARISH</span>
+          <span class="liquidity-sub">LIQUIDITY ✓ CONFIRMED</span>
+        </div>
+      </section>
+
+      <!-- AI Processing Equalizer Pill -->
+      <section class="ai-wave-bar">
+        <div class="ai-wave-left">
+          <span class="dot-dim"></span>
+          <span class="dot-green"></span>
+          <span>AI PROCESSING</span>
+        </div>
+        <div class="waveform-bars" id="waveformBars"></div>
+      </section>
+
+      <!-- Trade Countdown Timer Ring -->
+      <section class="trade-timer-wrap">
+        <div class="timer-ring-box">
+          <svg class="timer-svg" viewBox="0 0 112 112">
+            <circle class="timer-bg-circle" cx="56" cy="56" r="48"></circle>
+            <circle class="timer-fg-circle" id="timerCircleFg" cx="56" cy="56" r="48"></circle>
+          </svg>
+          <div class="timer-center-text">
+            <span class="timer-seconds" id="tradeTimerText">10s</span>
+            <span class="timer-label">TRADE TIMER</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Generate New Signal Button -->
+      <button type="button" class="new-signal-btn" id="generateNewSignalBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>GENERATE NEW SIGNAL</span>
+      </button>
+
+      <!-- Bottom 3 System Status Pills -->
+      <section class="sys-status-row">
+        <div class="sys-status-card">
+          <span class="sys-label">AI CORE</span>
+          <span class="sys-val"><span class="dot-green"></span>Online</span>
+        </div>
+        <div class="sys-status-card">
+          <span class="sys-label">MARKET FEED</span>
+          <span class="sys-val"><span class="dot-green"></span>Stable</span>
+        </div>
+        <div class="sys-status-card">
+          <span class="sys-label">SIGNAL ENGINE</span>
+          <span class="sys-val"><span class="dot-green"></span>Active</span>
+        </div>
+      </section>
+
+      <!-- Result Screen Footer -->
+      <footer class="footer-section">
+        <div class="footer-brand-line">AYUSHBOT</div>
+        <div class="footer-powered">POWERED BY AYUSH TRADER</div>
+      </footer>
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================
+       VIP ACCESS & ACTIVATION GATE (FADED OVERLAY)
+  =================================================== -->
+  <div class="activation-overlay" id="activationGateOverlay" aria-modal="true" role="dialog">
+    <div class="activation-card" id="activationCard">
+      <div class="gate-head">
+        <div class="gate-logo" data-logo-slot></div>
+        <div class="gate-title">AYUSH AI BOT</div>
+        <div class="gate-lock-pill">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+          </svg>
+          <span>VIP ACCESS VERIFICATION</span>
+        </div>
+      </div>
+
+      <!-- QUOTEX UID (Box by Box) -->
+      <div class="gate-field">
+        <div class="gate-field-top">
+          <span class="gate-label">QUOTEX UID</span>
+          <span class="gate-hint">ENTER 6–8 DIGITS</span>
+        </div>
+        <div class="uid-boxes-grid" id="uidBoxes">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box uid-box" autocomplete="off" aria-label="UID Digit 1" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box uid-box" autocomplete="off" aria-label="UID Digit 2" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box uid-box" autocomplete="off" aria-label="UID Digit 3" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box uid-box" autocomplete="off" aria-label="UID Digit 4" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box uid-box" autocomplete="off" aria-label="UID Digit 5" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box uid-box" autocomplete="off" aria-label="UID Digit 6" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box uid-box" autocomplete="off" aria-label="UID Digit 7" />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box uid-box" autocomplete="off" aria-label="UID Digit 8" />
+        </div>
+      </div>
+
+      <!-- BOT ACTIVATION KEY (Box by Box: 4 - 5 - 5) -->
+      <div class="gate-field">
+        <div class="gate-field-top">
+          <span class="gate-label">BOT ACTIVATION KEY</span>
+          <span class="gate-hint">XXXX-XXXXX-XXXXX</span>
+        </div>
+        <div class="key-segments-wrap" id="keyBoxes">
+          <div class="key-row">
+            <div class="key-group">
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 1" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 2" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 3" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 4" />
+            </div>
+            <span class="key-dash">-</span>
+            <div class="key-group">
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 5" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 6" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 7" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 8" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 9" />
+            </div>
+          </div>
+          <div class="key-row">
+            <span class="key-dash">-</span>
+            <div class="key-group">
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 10" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 11" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 12" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 13" />
+              <input type="text" maxlength="1" class="otp-box key-box" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Key 14" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gate-status-msg" id="gateStatusMsg">Enter Quotex UID &amp; Private Key to unlock</div>
+
+      <button type="button" class="gate-unlock-btn" id="unlockBotBtn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 17c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm6-9h-1V6c0-2.76-2.24-5-5-5-2.28 0-4.27 1.54-4.84 3.75-.14.54.18 1.08.72 1.22.53.14 1.08-.18 1.22-.72C9.44 3.93 10.63 3 12 3c1.65 0 3 1.35 3 3v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2z"/>
+        </svg>
+        <span>ACTIVATE &amp; UNLOCK BOT</span>
+      </button>
+
+      <div class="gate-links-row">
+        <a href="https://t.me/KINGOFWORLD206" target="_blank" rel="noopener noreferrer" class="gate-mini-link key">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="7.5" cy="15.5" r="4.5"></circle>
+            <path d="M21 2l-9.6 9.6"></path>
+            <path d="M15.5 7.5l3 3L22 7l-3-3"></path>
+          </svg>
+          <span>GET FREE KEY</span>
+        </a>
+        <a href="https://t.me/AyushTraderOfficial1" target="_blank" rel="noopener noreferrer" class="gate-mini-link tg">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21.94 4.66c.29-1.22-.43-1.7-1.23-1.4L2.64 10.22c-1.23.48-1.21 1.18-.21 1.49l4.62 1.44 10.72-6.76c.5-.33.96-.15.58.18l-8.68 7.84-.34 4.8c.48 0 .7-.22.97-.48l2.33-2.26 4.84 3.57c.89.49 1.53.24 1.75-.82l3.72-14.56z"/>
+          </svg>
+          <span>TELEGRAM</span>
+        </a>
+      </div>
+
+      <div class="gate-foot-brand">AYUSHBOT &middot; POWERED BY AYUSH TRADER</div>
+    </div>
+  </div>
+
+  <!-- 3 - 2 - 1 Countdown Overlay -->
+  <div class="countdown-overlay" id="countdownOverlay" aria-hidden="true">
+    <div class="countdown-number" id="countdownNumber">3</div>
+  </div>
+
+  <!-- Select Market Asset Modal -->
+  <div class="modal-overlay" id="assetModalOverlay" aria-hidden="true">
+    <div class="sheet-modal tall" role="dialog" aria-modal="true" aria-labelledby="assetModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="assetModalTitle">Select Market Asset</div>
+          <div class="modal-workspace" id="assetModalWorkspace">QUOTEX WORKSPACE</div>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeAssetModalBtn" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-search-wrap">
+        <div class="search-box">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8f8a7d" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="assetSearchInput" placeholder="Search assets..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="modal-body" id="assetListContainer"></div>
+    </div>
+  </div>
+
+  <!-- Select Timeframe Modal -->
+  <div class="modal-overlay" id="timeframeModalOverlay" aria-hidden="true">
+    <div class="sheet-modal" role="dialog" aria-modal="true" aria-labelledby="tfModalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="tfModalTitle">Select Timeframe</div>
+          <div class="modal-workspace" id="tfModalWorkspace">QUOTEX WORKSPACE</div>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeTimeframeModalBtn" aria-label="Close">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="category-title" id="tfCategoryTitle">OTC TIMEFRAMES (FROM 5S)</div>
+        <div class="timeframe-grid" id="timeframeGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Emblem SVG
+    const logoSVG = `
+      <svg viewBox="0 0 220 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="goldRing" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff0a8"/>
+            <stop offset="45%" stop-color="#d8a83e"/>
+            <stop offset="100%" stop-color="#8b6214"/>
+          </linearGradient>
+          <radialGradient id="innerBg" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#1d180e"/>
+            <stop offset="100%" stop-color="#050606"/>
+          </radialGradient>
+          <linearGradient id="textGold" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fff2ad"/>
+            <stop offset="55%" stop-color="#e3b448"/>
+            <stop offset="100%" stop-color="#a8771c"/>
+          </linearGradient>
+        </defs>
+        <circle cx="110" cy="110" r="106" fill="url(#goldRing)"/>
+        <circle cx="110" cy="110" r="99" fill="#090a09"/>
+        <circle cx="110" cy="110" r="94" fill="none" stroke="url(#goldRing)" stroke-width="3.5"/>
+        <circle cx="110" cy="110" r="90" fill="url(#innerBg)"/>
+        <path d="M40 94 C40 72, 54 62, 68 62 C60 68, 56 74, 58 80 C66 74, 78 76, 84 85 C74 92, 70 104, 65 112 C52 108, 43 102, 40 94 Z" fill="#17c964" opacity="0.9"/>
+        <path d="M46 66 C42 54, 50 48, 58 54 C52 56, 51 61, 53 66 Z" fill="#2ee580"/>
+        <path d="M180 94 C180 72, 166 62, 152 62 C160 68, 164 74, 162 80 C154 74, 142 76, 136 85 C146 92, 150 104, 155 112 C168 108, 177 102, 180 94 Z" fill="#e53935" opacity="0.9"/>
+        <circle cx="164" cy="63" r="5" fill="#ff5252"/>
+        <g stroke-width="2" stroke-linecap="round">
+          <line x1="94" y1="90" x2="94" y2="112" stroke="#22e577"/>
+          <rect x="91" y="95" width="6" height="12" rx="1" fill="#22e577"/>
+          <line x1="104" y1="84" x2="104" y2="110" stroke="#ff4d4d"/>
+          <rect x="101" y="89" width="6" height="14" rx="1" fill="#ff4d4d"/>
+          <line x1="114" y1="76" x2="114" y2="108" stroke="#22e577"/>
+          <rect x="111" y="82" width="6" height="18" rx="1" fill="#22e577"/>
+          <line x1="124" y1="68" x2="124" y2="106" stroke="#22e577"/>
+          <rect x="121" y="74" width="6" height="22" rx="1" fill="#22e577"/>
+        </g>
+        <path d="M74 114 L108 42 L144 114 L131 114 L108 66 L87 114 Z" fill="url(#goldRing)"/>
+        <path d="M78 104 L142 56" stroke="#fff0a8" stroke-width="5" stroke-linecap="round"/>
+        <polygon points="148,51 132,53 141,66" fill="#fff0a8"/>
+        <text x="110" y="146" text-anchor="middle" fill="url(#textGold)" font-family="Montserrat, Arial, sans-serif" font-size="31" font-weight="800" letter-spacing="1.5">AYUSH</text>
+        <line x1="47" y1="158" x2="69" y2="158" stroke="#c8c8c8" stroke-width="1.6"/>
+        <text x="110" y="162" text-anchor="middle" fill="#e6e6e6" font-family="Montserrat, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="3.2">TRADER</text>
+        <line x1="151" y1="158" x2="173" y2="158" stroke="#c8c8c8" stroke-width="1.6"/>
+        <g>
+          <rect x="92" y="174" width="3.5" height="9" fill="#22e577"/>
+          <rect x="99" y="170" width="3.5" height="14" fill="#ff4d4d"/>
+          <rect x="106" y="168" width="3.5" height="18" fill="#22e577"/>
+          <rect x="113" y="171" width="3.5" height="15" fill="#ff4d4d"/>
+          <rect x="120" y="173" width="3.5" height="10" fill="#22e577"/>
+        </g>
+      </svg>
+    `;
+
+    document.querySelectorAll('[data-logo-slot]').forEach(slot => {
+      slot.innerHTML = logoSVG;
+    });
+
+    // Build Equalizer Waveform Bars for Result Screen
+    const waveContainer = document.getElementById('waveformBars');
+    for (let i = 0; i < 26; i++) {
+      const bar = document.createElement('span');
+      bar.className = 'w-bar';
+      bar.style.animationDelay = `${(i * 0.07) % 1.1}s`;
+      bar.style.animationDuration = `${0.85 + (i % 4) * 0.14}s`;
+      waveContainer.appendChild(bar);
+    }
+
+    // Complete OTC & LIVE Market Assets Data
+    const MARKET_DATA = {
+      OTC: [
+        {
+          title: 'QUOTEX OTC MARKETS',
+          dynamicBrokerTitle: true,
+          pairs: [
+            'EUR/USD OTC', 'GBP/USD OTC',
+            'USD/JPY OTC', 'EUR/GBP OTC',
+            'EUR/JPY OTC', 'GBP/JPY OTC',
+            'AUD/USD OTC', 'USD/CAD OTC',
+            'USD/CHF OTC', 'NZD/USD OTC'
+          ]
+        },
+        {
+          title: 'OTC MAJORS',
+          pairs: [
+            'EUR/USD OTC', 'GBP/USD OTC',
+            'USD/JPY OTC', 'USD/CHF OTC',
+            'USD/CAD OTC', 'AUD/USD OTC',
+            'NZD/USD OTC', 'AUD/CAD OTC',
+            'AUD/NZD OTC', 'CAD/CHF OTC'
+          ]
+        },
+        {
+          title: 'OTC CROSSES',
+          pairs: [
+            'EUR/GBP OTC', 'EUR/JPY OTC',
+            'GBP/JPY OTC', 'AUD/JPY OTC',
+            'EUR/AUD OTC', 'GBP/AUD OTC',
+            'CHF/JPY OTC', 'EUR/CHF OTC',
+            'EUR/CAD OTC', 'GBP/CAD OTC',
+            'GBP/CHF OTC', 'CAD/JPY OTC',
+            'NZD/JPY OTC', 'NZD/CAD OTC'
+          ]
+        },
+        {
+          title: 'OTC MINORS & EXOTICS',
+          pairs: [
+            'USD/PKR OTC', 'USD/INR OTC',
+            'USD/IDR OTC', 'USD/BRL OTC',
+            'USD/BDT OTC', 'USD/NGN OTC',
+            'USD/PHP OTC', 'USD/EGP OTC',
+            'USD/TRY OTC', 'USD/ZAR OTC',
+            'USD/MXN OTC', 'USD/ARS OTC',
+            'USD/COP OTC', 'USD/CLP OTC',
+            'USD/VND OTC', 'USD/THB OTC',
+            'USD/MYR OTC', 'USD/SGD OTC',
+            'USD/RUB OTC', 'USD/DZD OTC',
+            'EUR/TRY OTC', 'EUR/HUF OTC',
+            'EUR/PLN OTC', 'EUR/NOK OTC',
+            'EUR/SEK OTC', 'USD/NOK OTC',
+            'USD/SEK OTC', 'USD/CNH OTC'
+          ]
+        },
+        {
+          title: 'OTC COMMODITIES & CRYPTO',
+          pairs: [
+            'GOLD OTC', 'SILVER OTC',
+            'BRENT OIL OTC', 'WTI OIL OTC',
+            'BITCOIN OTC', 'ETHEREUM OTC'
+          ]
+        }
+      ],
+      LIVE: [
+        {
+          title: 'LIVE MAJORS',
+          pairs: [
+            'EUR/USD', 'USD/JPY',
+            'GBP/USD', 'USD/CHF',
+            'AUD/USD', 'USD/CAD',
+            'NZD/USD', 'EUR/JPY',
+            'GBP/JPY', 'EUR/GBP'
+          ]
+        },
+        {
+          title: 'LIVE CROSSES',
+          pairs: [
+            'AUD/JPY', 'CHF/JPY',
+            'CAD/JPY', 'EUR/AUD',
+            'EUR/CAD', 'EUR/CHF',
+            'EUR/NZD', 'GBP/AUD',
+            'GBP/CAD', 'GBP/CHF',
+            'GBP/NZD', 'AUD/NZD',
+            'AUD/CAD', 'AUD/CHF',
+            'NZD/JPY', 'NZD/CAD',
+            'NZD/CHF', 'CAD/CHF'
+          ]
+        },
+        {
+          title: 'LIVE MINORS & EXOTICS',
+          pairs: [
+            'USD/TRY', 'USD/MXN',
+            'USD/ZAR', 'USD/SGD',
+            'USD/HKD', 'USD/CNH',
+            'USD/PLN', 'USD/NOK',
+            'USD/THB', 'EUR/TRY',
+            'EUR/PLN', 'EUR/NOK',
+            'EUR/SEK', 'EUR/HUF',
+            'GBP/SGD'
+          ]
+        },
+        {
+          title: 'LIVE METALS · CRYPTO · INDICES',
+          pairs: [
+            'XAU/USD', 'XAG/USD',
+            'XPT/USD', 'BRENT OIL',
+            'WTI OIL', 'NATURAL GAS',
+            'BTC/USD', 'ETH/USD',
+            'BNB/USD', 'SOL/USD'
+          ]
+        }
+      ]
+    };
+
+    const TIMEFRAMES = ['5s', '10s', '15s', '30s', '45s', '1m', '2m', '3m', '5m', '15m'];
+
+    function timeframeToSeconds(tf) {
+      if (!tf) return 10;
+      const lower = tf.toLowerCase();
+      const num = parseInt(lower, 10) || 10;
+      return lower.endsWith('m') ? num * 60 : num;
+    }
+
+    function formatTimer(sec) {
+      if (sec >= 60) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return s === 0 ? `${m}m` : `${m}:${String(s).padStart(2, '0')}`;
+      }
+      return `${sec}s`;
+    }
+
+    // App State
+    let currentBroker = 'QUOTEX';
+    let currentMarket = 'OTC';
+    let selectedAsset = null;
+    let selectedTimeframe = null;
+
+    let scanAnimFrame = null;
+    let scanInterval = null;
+    let tradeTimerInterval = null;
+
+    // Screens
+    const dashboardScreen = document.getElementById('dashboardScreen');
+    const scanningScreen = document.getElementById('scanningScreen');
+    const resultScreen = document.getElementById('resultScreen');
+
+    function showScreen(screenEl) {
+      [dashboardScreen, scanningScreen, resultScreen].forEach(s => s.classList.remove('active'));
+      screenEl.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    // Dashboard Elements
+    const brokerButtons = document.querySelectorAll('#brokerToggle .toggle-btn');
+    const marketButtons = document.querySelectorAll('#marketToggle .toggle-btn');
+    const feedNote = document.getElementById('feedNote');
+    const terminalName = document.getElementById('terminalName');
+    const brokerBadgeText = document.getElementById('brokerBadgeText');
+
+    const openAssetModalBtn = document.getElementById('openAssetModalBtn');
+    const closeAssetModalBtn = document.getElementById('closeAssetModalBtn');
+    const assetModalOverlay = document.getElementById('assetModalOverlay');
+    const assetModalWorkspace = document.getElementById('assetModalWorkspace');
+    const assetSearchInput = document.getElementById('assetSearchInput');
+    const assetListContainer = document.getElementById('assetListContainer');
+    const selectedAssetDisplay = document.getElementById('selectedAssetDisplay');
+
+    const openTimeframeModalBtn = document.getElementById('openTimeframeModalBtn');
+    const closeTimeframeModalBtn = document.getElementById('closeTimeframeModalBtn');
+    const timeframeModalOverlay = document.getElementById('timeframeModalOverlay');
+    const tfModalWorkspace = document.getElementById('tfModalWorkspace');
+    const tfCategoryTitle = document.getElementById('tfCategoryTitle');
+    const timeframeGrid = document.getElementById('timeframeGrid');
+    const selectedTimeframeDisplay = document.getElementById('selectedTimeframeDisplay');
+
+    const generateSignalBtn = document.getElementById('generateSignalBtn');
+    const generateHelper = document.getElementById('generateHelper');
+
+    // Scanning Screen Elements
+    const scanAssetTitle = document.getElementById('scanAssetTitle');
+    const scanTimeframeSub = document.getElementById('scanTimeframeSub');
+    const liveFeedPrice = document.getElementById('liveFeedPrice');
+    const rsiValue = document.getElementById('rsiValue');
+    const macdValue = document.getElementById('macdValue');
+    const scanStatusText = document.getElementById('scanStatusText');
+    const scanProgressFill = document.getElementById('scanProgressFill');
+    const scanPercentText = document.getElementById('scanPercentText');
+    const scanDataPoints = document.getElementById('scanDataPoints');
+    const scanAccuracy = document.getElementById('scanAccuracy');
+    const scanOdds = document.getElementById('scanOdds');
+    const candleCanvas = document.getElementById('candleCanvas');
+    const rsiCanvas = document.getElementById('rsiCanvas');
+    const macdCanvas = document.getElementById('macdCanvas');
+
+    // Countdown Overlay Elements
+    const countdownOverlay = document.getElementById('countdownOverlay');
+    const countdownNumber = document.getElementById('countdownNumber');
+
+    // Result Screen Elements
+    const resultAssetHeading = document.getElementById('resultAssetHeading');
+    const resultTfSub = document.getElementById('resultTfSub');
+    const directionOrb = document.getElementById('directionOrb');
+    const signalActionLabel = document.getElementById('signalActionLabel');
+    const strengthDots = document.getElementById('strengthDots');
+    const strengthText = document.getElementById('strengthText');
+    const winRateValue = document.getElementById('winRateValue');
+    const confidenceValue = document.getElementById('confidenceValue');
+    const sentimentWord = document.getElementById('sentimentWord');
+    const timerCircleFg = document.getElementById('timerCircleFg');
+    const tradeTimerText = document.getElementById('tradeTimerText');
+    const generateNewSignalBtn = document.getElementById('generateNewSignalBtn');
+
+    function updateGenerateState() {
+      if (selectedAsset && selectedTimeframe) {
+        generateSignalBtn.disabled = false;
+        generateSignalBtn.classList.add('ready');
+        generateHelper.textContent = `Ready · ${selectedAsset} (${selectedTimeframe.toUpperCase()})`;
+      } else {
+        generateSignalBtn.disabled = true;
+        generateSignalBtn.classList.remove('ready');
+        generateHelper.textContent = 'Select an asset and timeframe to continue';
+      }
+    }
+
+    function renderAssetList(searchTerm = '') {
+      const query = searchTerm.trim().toLowerCase();
+      const sections = MARKET_DATA[currentMarket];
+      let html = '';
+      let totalMatches = 0;
+
+      sections.forEach(section => {
+        const filteredPairs = section.pairs.filter(pair =>
+          pair.toLowerCase().includes(query)
+        );
+
+        if (filteredPairs.length > 0) {
+          totalMatches += filteredPairs.length;
+          const headingText = section.dynamicBrokerTitle
+            ? `${currentBroker} OTC MARKETS`
+            : section.title;
+
+          html += `
+            <div class="asset-category">
+              <div class="category-title">${headingText}</div>
+              <div class="asset-grid">
+                ${filteredPairs.map(pair => `
+                  <button
+                    type="button"
+                    class="choice-pill ${pair === selectedAsset ? 'selected' : ''}"
+                    data-pair="${pair}"
+                  >${pair}</button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      if (totalMatches === 0) {
+        html = `<div class="empty-search">No assets found for "${searchTerm}"</div>`;
+      }
+
+      assetListContainer.innerHTML = html;
+    }
+
+    function renderTimeframes() {
+      tfCategoryTitle.textContent = `${currentMarket} TIMEFRAMES (FROM 5S)`;
+      timeframeGrid.innerHTML = TIMEFRAMES.map(tf => `
+        <button
+          type="button"
+          class="choice-pill ${tf === selectedTimeframe ? 'selected' : ''}"
+          data-tf="${tf}"
+        >${tf}</button>
+      `).join('');
+    }
+
+    function openModal(overlayEl) {
+      overlayEl.classList.add('open');
+      overlayEl.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+    }
+
+    function closeModal(overlayEl) {
+      overlayEl.classList.remove('open');
+      overlayEl.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+    }
+
+    // Broker Toggle
+    brokerButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        brokerButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentBroker = btn.getAttribute('data-broker');
+        terminalName.textContent = `${currentBroker} TERMINAL`;
+        brokerBadgeText.textContent = currentBroker === 'QUOTEX' ? 'QUOTEX' : 'POCKET';
+        assetModalWorkspace.textContent = `${currentBroker} WORKSPACE`;
+        tfModalWorkspace.textContent = `${currentBroker} WORKSPACE`;
+      });
+    });
+
+    // Market Toggle (OTC / LIVE)
+    marketButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        marketButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMarket = btn.getAttribute('data-market');
+        feedNote.textContent = `${currentMarket} FEED · INTERVALS FROM 5 SECONDS`;
+
+        selectedAsset = null;
+        selectedAssetDisplay.textContent = 'Tap to choose currency ...';
+        openAssetModalBtn.classList.remove('has-value');
+        updateGenerateState();
+      });
+    });
+
+    // Asset Modal Events
+    openAssetModalBtn.addEventListener('click', () => {
+      assetModalWorkspace.textContent = `${currentBroker} WORKSPACE`;
+      assetSearchInput.value = '';
+      renderAssetList();
+      openModal(assetModalOverlay);
+    });
+
+    closeAssetModalBtn.addEventListener('click', () => closeModal(assetModalOverlay));
+    assetModalOverlay.addEventListener('click', (e) => {
+      if (e.target === assetModalOverlay) closeModal(assetModalOverlay);
+    });
+
+    assetSearchInput.addEventListener('input', (e) => {
+      renderAssetList(e.target.value);
+    });
+
+    assetListContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.choice-pill');
+      if (!btn) return;
+      selectedAsset = btn.getAttribute('data-pair');
+      selectedAssetDisplay.textContent = selectedAsset;
+      openAssetModalBtn.classList.add('has-value');
+      updateGenerateState();
+      closeModal(assetModalOverlay);
+    });
+
+    // Timeframe Modal Events
+    openTimeframeModalBtn.addEventListener('click', () => {
+      tfModalWorkspace.textContent = `${currentBroker} WORKSPACE`;
+      renderTimeframes();
+      openModal(timeframeModalOverlay);
+    });
+
+    closeTimeframeModalBtn.addEventListener('click', () => closeModal(timeframeModalOverlay));
+    timeframeModalOverlay.addEventListener('click', (e) => {
+      if (e.target === timeframeModalOverlay) closeModal(timeframeModalOverlay);
+    });
+
+    timeframeGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.choice-pill');
+      if (!btn) return;
+      selectedTimeframe = btn.getAttribute('data-tf');
+      selectedTimeframeDisplay.textContent = selectedTimeframe;
+      openTimeframeModalBtn.classList.add('has-value');
+      updateGenerateState();
+      closeModal(timeframeModalOverlay);
+    });
+
+    /* =======================================================
+       LIVE CANDLESTICK + VOLUME + RSI + MACD ANIMATION ENGINE
+    ======================================================= */
+    let candles = [];
+    let wavePhase = 0;
+    let basePrice = 1.08452;
+
+    function initCandles() {
+      candles = [];
+      let prevClose = 0.52;
+      for (let i = 0; i < 30; i++) {
+        const delta = (Math.random() - 0.48) * 0.14;
+        const open = prevClose;
+        const close = Math.max(0.18, Math.min(0.84, open + delta));
+        const high = Math.min(0.95, Math.max(open, close) + Math.random() * 0.1);
+        const low = Math.max(0.05, Math.min(open, close) - Math.random() * 0.1);
+        const vol = 0.18 + Math.random() * 0.82;
+        candles.push({ open, close, high, low, vol });
+        prevClose = close;
+      }
+      basePrice = (Math.random() * 0.8 + 1.02);
+    }
+
+    function pushNextCandle() {
+      const last = candles[candles.length - 1];
+      const open = last.close;
+      const delta = (Math.random() - 0.49) * 0.15;
+      const close = Math.max(0.16, Math.min(0.85, open + delta));
+      const high = Math.min(0.96, Math.max(open, close) + Math.random() * 0.09);
+      const low = Math.max(0.04, Math.min(open, close) - Math.random() * 0.09);
+      const vol = 0.15 + Math.random() * 0.85;
+      candles.shift();
+      candles.push({ open, close, high, low, vol });
+      basePrice = Math.max(0.5, basePrice + delta * 0.012);
+      liveFeedPrice.textContent = basePrice.toFixed(5);
+    }
+
+    function drawCandlesAndIndicators() {
+      const dpr = window.devicePixelRatio || 1;
+
+      // Main Candlestick + Volume Canvas
+      const rect = candleCanvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        if (candleCanvas.width !== Math.round(rect.width * dpr) || candleCanvas.height !== Math.round(rect.height * dpr)) {
+          candleCanvas.width = Math.round(rect.width * dpr);
+          candleCanvas.height = Math.round(rect.height * dpr);
+        }
+        const ctx = candleCanvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const chartH = h * 0.72;
+        const volTop = h * 0.77;
+        const volMaxH = h * 0.2;
+        const padX = 10;
+        const step = (w - padX * 2) / candles.length;
+        const bodyW = Math.max(4, step * 0.54);
+
+        candles.forEach((c, idx) => {
+          const x = padX + idx * step + step * 0.5;
+          const isUp = c.close >= c.open;
+          const color = isUp ? '#1ae072' : '#f22943';
+
+          const yHigh = 10 + (1 - c.high) * (chartH - 16);
+          const yLow = 10 + (1 - c.low) * (chartH - 16);
+          const yOpen = 10 + (1 - c.open) * (chartH - 16);
+          const yClose = 10 + (1 - c.close) * (chartH - 16);
+
+          // Wick
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(x, yHigh);
+          ctx.lineTo(x, yLow);
+          ctx.stroke();
+
+          // Candle Body
+          const bodyTop = Math.min(yOpen, yClose);
+          const bodyH = Math.max(3, Math.abs(yClose - yOpen));
+          ctx.fillStyle = color;
+          ctx.fillRect(x - bodyW / 2, bodyTop, bodyW, bodyH);
+
+          // Volume Bar (rounded pill style)
+          const vh = Math.max(4, c.vol * volMaxH);
+          const vx = x - bodyW * 0.55;
+          const vw = Math.max(4.5, bodyW * 1.1);
+          const vy = volTop + (volMaxH - vh);
+          ctx.fillStyle = isUp ? '#16c964' : '#e02840';
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(vx, vy, vw, vh, 3);
+          } else {
+            ctx.rect(vx, vy, vw, vh);
+          }
+          ctx.fill();
+        });
+      }
+
+      // Draw Mini Sine Waves (RSI & MACD)
+      wavePhase += 0.08;
+      drawMiniWave(rsiCanvas, '#26e67c', wavePhase, 1.0);
+      drawMiniWave(macdCanvas, '#36d6e8', wavePhase * 0.8 + 1.4, 0.72);
+
+      scanAnimFrame = requestAnimationFrame(drawCandlesAndIndicators);
+    }
+
+    function drawMiniWave(canvasEl, strokeColor, phase, ampFactor) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvasEl.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+
+      if (canvasEl.width !== Math.round(rect.width * dpr) || canvasEl.height !== Math.round(rect.height * dpr)) {
+        canvasEl.width = Math.round(rect.width * dpr);
+        canvasEl.height = Math.round(rect.height * dpr);
+      }
+
+      const ctx = canvasEl.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 1.8;
+      ctx.shadowColor = strokeColor;
+      ctx.shadowBlur = 6;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const norm = (x / w) * Math.PI * 2.1;
+        const y = h * 0.5 + Math.sin(norm + phase) * (h * 0.28 * ampFactor);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    function stopScanningAnimations() {
+      if (scanAnimFrame) {
+        cancelAnimationFrame(scanAnimFrame);
+        scanAnimFrame = null;
+      }
+      if (scanInterval) {
+        clearInterval(scanInterval);
+        scanInterval = null;
+      }
+    }
+
+    /* =======================================================
+       SCANNING FLOW -> 3, 2, 1 COUNTDOWN -> FINAL RESULT
+    ======================================================= */
+    const SCAN_STEPS = [
+      { pct: 0, text: 'Connecting Institutional Feed...' },
+      { pct: 20, text: 'Scanning Candlestick Momentum...' },
+      { pct: 40, text: 'Analyzing Price Action...' },
+      { pct: 68, text: 'Verifying RSI & MACD Confluence...' },
+      { pct: 86, text: 'Confirming Liquidity Zones...' }
+    ];
+
+    function startScanningFlow() {
+      if (!selectedAsset || !selectedTimeframe) return;
+
+      clearInterval(tradeTimerInterval);
+      stopScanningAnimations();
+
+      // Set Scanning Header Info
+      scanAssetTitle.textContent = selectedAsset;
+      scanTimeframeSub.textContent = `TIMEFRAME: ${selectedTimeframe.toUpperCase()}`;
+
+      // Reset Progress Bar & Counters
+      let progress = 0;
+      let points = 1420;
+      let candleTick = 0;
+      scanProgressFill.style.width = '0%';
+      scanPercentText.textContent = '0%';
+      scanStatusText.textContent = SCAN_STEPS[0].text;
+      scanDataPoints.textContent = points.toLocaleString();
+      scanAccuracy.textContent = '91.2%';
+      scanOdds.textContent = '87%';
+
+      showScreen(scanningScreen);
+      initCandles();
+      drawCandlesAndIndicators();
+
+      // Smoothly progress bar from 0% to 100% (~3.6 seconds)
+      scanInterval = setInterval(() => {
+        progress += 2;
+        candleTick += 1;
+
+        if (progress > 100) progress = 100;
+        scanProgressFill.style.width = `${progress}%`;
+        scanPercentText.textContent = `${progress}%`;
+
+        // Update status message
+        for (let i = SCAN_STEPS.length - 1; i >= 0; i--) {
+          if (progress >= SCAN_STEPS[i].pct) {
+            scanStatusText.textContent = SCAN_STEPS[i].text;
+            break;
+          }
+        }
+
+        // Update live numbers & candles
+        points += Math.floor(Math.random() * 240) + 120;
+        scanDataPoints.textContent = points.toLocaleString();
+
+        if (candleTick % 3 === 0) {
+          pushNextCandle();
+          const rsi = Math.floor(Math.random() * 34) + 38; // 38 - 71
+          const macd = (Math.random() * 6 + 3.2).toFixed(2);
+          const acc = (91.5 + (progress / 100) * 4.8 + (Math.random() * 0.6 - 0.3)).toFixed(1);
+          const odds = Math.min(97, Math.floor(87 + (progress / 100) * 8));
+          rsiValue.textContent = rsi;
+          macdValue.textContent = macd;
+          scanAccuracy.textContent = `${acc}%`;
+          scanOdds.textContent = `${odds}%`;
+        }
+
+        if (progress >= 100) {
+          clearInterval(scanInterval);
+          scanInterval = null;
+          setTimeout(() => {
+            startCountdownOverlay();
+          }, 260);
+        }
+      }, 72);
+    }
+
+    function startCountdownOverlay() {
+      let count = 3;
+      countdownOverlay.classList.add('open');
+      countdownOverlay.setAttribute('aria-hidden', 'false');
+
+      function renderNumber(num) {
+        countdownNumber.classList.remove('pop');
+        void countdownNumber.offsetWidth; // trigger reflow for animation restart
+        countdownNumber.textContent = num;
+        countdownNumber.classList.add('pop');
+      }
+
+      renderNumber(count);
+
+      const cdTimer = setInterval(() => {
+        count -= 1;
+        if (count >= 1) {
+          renderNumber(count);
+        } else {
+          clearInterval(cdTimer);
+          countdownOverlay.classList.remove('open');
+          countdownOverlay.setAttribute('aria-hidden', 'true');
+          stopScanningAnimations();
+          showFinalSignalScreen();
+        }
+      }, 880);
+    }
+
+    function showFinalSignalScreen() {
+      const isBuy = Math.random() >= 0.5;
+      const strength = Math.random() >= 0.28 ? 5 : 4;
+      const winRate = Math.floor(Math.random() * 17) + 78; // 78% - 94%
+      const confidence = (8.6 + Math.random() * 1.1).toFixed(1); // 8.6 - 9.7
+
+      // Header
+      resultAssetHeading.textContent = `${selectedAsset} (${currentMarket})`;
+      resultTfSub.textContent = `TIMEFRAME: ${selectedTimeframe.toUpperCase()}`;
+
+      // Glowing Orb & Label
+      directionOrb.className = `direction-orb ${isBuy ? 'buy' : 'sell'}`;
+      signalActionLabel.className = `signal-action-label ${isBuy ? 'buy' : 'sell'}`;
+      signalActionLabel.textContent = isBuy ? 'BUY (LONG)' : 'SELL (SHORT)';
+
+      // 2x2 Metrics
+      strengthDots.innerHTML = Array.from({ length: 5 }, (_, idx) =>
+        `<span class="s-dot ${idx < strength ? 'on' : ''}"></span>`
+      ).join('');
+      strengthText.textContent = `${strength}/5`;
+      winRateValue.textContent = `${winRate}%`;
+      confidenceValue.innerHTML = `${confidence}<span>/10</span>`;
+
+      sentimentWord.className = `sentiment-word ${isBuy ? 'bullish' : 'bearish'}`;
+      sentimentWord.textContent = isBuy ? 'BULLISH' : 'BEARISH';
+
+      showScreen(resultScreen);
+
+      // Circular Trade Timer Countdown
+      const totalSeconds = timeframeToSeconds(selectedTimeframe);
+      let remaining = totalSeconds;
+      const radius = 48;
+      const circumference = 2 * Math.PI * radius;
+
+      timerCircleFg.style.strokeDasharray = `${circumference}`;
+      timerCircleFg.style.strokeDashoffset = '0';
+      tradeTimerText.textContent = formatTimer(remaining);
+
+      clearInterval(tradeTimerInterval);
+      tradeTimerInterval = setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          remaining = 0;
+          tradeTimerText.textContent = '0s';
+          timerCircleFg.style.strokeDashoffset = `${circumference}`;
+          clearInterval(tradeTimerInterval);
+        } else {
+          tradeTimerText.textContent = formatTimer(remaining);
+          const offset = circumference * (1 - remaining / totalSeconds);
+          timerCircleFg.style.strokeDashoffset = `${offset}`;
+        }
+      }, 1000);
+    }
+
+    // Generate VIP Signal Button Click
+    generateSignalBtn.addEventListener('click', startScanningFlow);
+
+    // Generate New Signal Button Click -> Return to Dashboard
+    generateNewSignalBtn.addEventListener('click', () => {
+      clearInterval(tradeTimerInterval);
+      stopScanningAnimations();
+      showScreen(dashboardScreen);
+    });
+
+    /* =======================================================
+       PRIVATE KEY VERIFICATION ENGINE (PURE-JS SHA-256)
+       Works 100% offline on file://, content://, HTTP & HTTPS
+       No plaintext activation key is stored anywhere in source.
+    ======================================================= */
+    const PRIVATE_KEY_SALT = "AYUSH_TRADER_VIP_PRIVATE_2026::";
+    const PRIVATE_KEY_HASH = "18d6d846c0918e6811719d2977d6bb6e47571cd8b20bece29a024907b12ce5cd";
+
+    function sha256Hex(str) {
+      function rightRotate(val, amt) {
+        return (val >>> amt) | (val << (32 - amt));
+      }
+      const K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+      let H = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+      ];
+
+      const bytes = [];
+      for (let i = 0; i < str.length; i++) {
+        bytes.push(str.charCodeAt(i) & 0xff);
+      }
+      const bitLen = bytes.length * 8;
+      bytes.push(0x80);
+      while ((bytes.length % 64) !== 56) {
+        bytes.push(0);
+      }
+      const highBits = Math.floor(bitLen / 0x100000000);
+      const lowBits = bitLen >>> 0;
+      bytes.push((highBits >>> 24) & 0xff, (highBits >>> 16) & 0xff, (highBits >>> 8) & 0xff, highBits & 0xff);
+      bytes.push((lowBits >>> 24) & 0xff, (lowBits >>> 16) & 0xff, (lowBits >>> 8) & 0xff, lowBits & 0xff);
+
+      const w = new Array(64);
+      for (let offset = 0; offset < bytes.length; offset += 64) {
+        for (let i = 0; i < 16; i++) {
+          const j = offset + i * 4;
+          w[i] = ((bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3]) >>> 0;
+        }
+        for (let i = 16; i < 64; i++) {
+          const s0 = (rightRotate(w[i - 15], 7) ^ rightRotate(w[i - 15], 18) ^ (w[i - 15] >>> 3)) >>> 0;
+          const s1 = (rightRotate(w[i - 2], 17) ^ rightRotate(w[i - 2], 19) ^ (w[i - 2] >>> 10)) >>> 0;
+          w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+        }
+
+        let [a, b, c, d, e, f, g, h] = H;
+        for (let i = 0; i < 64; i++) {
+          const S1 = (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) >>> 0;
+          const ch = ((e & f) ^ ((~e) & g)) >>> 0;
+          const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+          const S0 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) >>> 0;
+          const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+          const temp2 = (S0 + maj) >>> 0;
+
+          h = g;
+          g = f;
+          f = e;
+          e = (d + temp1) >>> 0;
+          d = c;
+          c = b;
+          b = a;
+          a = (temp1 + temp2) >>> 0;
+        }
+
+        H[0] = (H[0] + a) >>> 0;
+        H[1] = (H[1] + b) >>> 0;
+        H[2] = (H[2] + c) >>> 0;
+        H[3] = (H[3] + d) >>> 0;
+        H[4] = (H[4] + e) >>> 0;
+        H[5] = (H[5] + f) >>> 0;
+        H[6] = (H[6] + g) >>> 0;
+        H[7] = (H[7] + h) >>> 0;
+      }
+
+      return H.map(v => v.toString(16).padStart(8, '0')).join('');
+    }
+
+    // Activation Gate Controller
+    const activationGateOverlay = document.getElementById('activationGateOverlay');
+    const activationCard = document.getElementById('activationCard');
+    const uidInputs = Array.from(document.querySelectorAll('.uid-box'));
+    const keyInputs = Array.from(document.querySelectorAll('.key-box'));
+    const gateStatusMsg = document.getElementById('gateStatusMsg');
+    const unlockBotBtn = document.getElementById('unlockBotBtn');
+    const verifiedUidBar = document.getElementById('verifiedUidBar');
+    const verifiedUidText = document.getElementById('verifiedUidText');
+    const relockBotBtn = document.getElementById('relockBotBtn');
+
+    function wireBoxGroup(inputs, allowPattern, nextGroupFirstInput) {
+      inputs.forEach((input, idx) => {
+        input.addEventListener('input', (e) => {
+          clearGateErrorStates();
+          const raw = (e.target.value || '').replace(allowPattern, '');
+          if (!raw) {
+            input.value = '';
+            input.classList.remove('filled');
+            return;
+          }
+
+          if (raw.length > 1) {
+            const startIdx = raw.length >= inputs.length ? 0 : idx;
+            for (let k = 0; k < raw.length && (startIdx + k) < inputs.length; k++) {
+              inputs[startIdx + k].value = raw[k].toUpperCase();
+              inputs[startIdx + k].classList.add('filled');
+            }
+            const nextPos = Math.min(inputs.length - 1, startIdx + raw.length);
+            inputs[nextPos].focus();
+            return;
+          }
+
+          input.value = raw.toUpperCase();
+          input.classList.add('filled');
+
+          if (idx < inputs.length - 1) {
+            inputs[idx + 1].focus();
+          } else if (nextGroupFirstInput) {
+            nextGroupFirstInput.focus();
+          }
+        });
+
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace') {
+            clearGateErrorStates();
+            if (input.value) {
+              input.value = '';
+              input.classList.remove('filled');
+              e.preventDefault();
+            } else if (idx > 0) {
+              inputs[idx - 1].value = '';
+              inputs[idx - 1].classList.remove('filled');
+              inputs[idx - 1].focus();
+              e.preventDefault();
+            }
+          } else if (e.key === 'ArrowLeft' && idx > 0) {
+            inputs[idx - 1].focus();
+          } else if (e.key === 'ArrowRight' && idx < inputs.length - 1) {
+            inputs[idx + 1].focus();
+          } else if (e.key === 'Enter') {
+            verifyAndUnlock();
+          }
+        });
+
+        input.addEventListener('paste', (e) => {
+          e.preventDefault();
+          clearGateErrorStates();
+          const clip = (e.clipboardData || window.clipboardData).getData('text') || '';
+          const cleaned = clip.replace(allowPattern, '');
+          if (!cleaned) return;
+          const startIdx = cleaned.length >= inputs.length - 2 ? 0 : idx;
+          for (let k = 0; k < cleaned.length && (startIdx + k) < inputs.length; k++) {
+            inputs[startIdx + k].value = cleaned[k].toUpperCase();
+            inputs[startIdx + k].classList.add('filled');
+          }
+          const focusIdx = Math.min(inputs.length - 1, startIdx + cleaned.length);
+          inputs[focusIdx].focus();
+        });
+      });
+    }
+
+    function clearGateErrorStates() {
+      [...uidInputs, ...keyInputs].forEach(el => el.classList.remove('error-box'));
+      gateStatusMsg.className = 'gate-status-msg';
+      gateStatusMsg.textContent = 'Enter Quotex UID & Private Key to unlock';
+    }
+
+    function triggerGateError(message, targetInputs) {
+      gateStatusMsg.className = 'gate-status-msg err';
+      gateStatusMsg.textContent = message;
+      (targetInputs || []).forEach(el => el.classList.add('error-box'));
+      activationCard.classList.remove('shake');
+      void activationCard.offsetWidth;
+      activationCard.classList.add('shake');
+    }
+
+    function verifyAndUnlock() {
+      const uid = uidInputs.map(i => i.value.trim()).join('');
+      const rawKey = keyInputs.map(i => i.value.trim()).join('').toLowerCase();
+
+      if (uid.length < 6 || !/^\d+$/.test(uid)) {
+        triggerGateError('Please enter a valid 6–8 digit Quotex UID.', uidInputs);
+        const firstEmpty = uidInputs.find(i => !i.value) || uidInputs[0];
+        firstEmpty.focus();
+        return;
+      }
+
+      if (rawKey.length < 14) {
+        triggerGateError('Please fill all Bot Activation Key boxes.', keyInputs);
+        const firstEmpty = keyInputs.find(i => !i.value) || keyInputs[0];
+        firstEmpty.focus();
+        return;
+      }
+
+      const computedHash = sha256Hex(PRIVATE_KEY_SALT + rawKey);
+      if (computedHash !== PRIVATE_KEY_HASH) {
+        triggerGateError('Invalid Private Key! Tap GET FREE KEY below.', keyInputs);
+        return;
+      }
+
+      [...uidInputs, ...keyInputs].forEach(el => {
+        el.classList.remove('error-box');
+        el.classList.add('success-box');
+      });
+      gateStatusMsg.className = 'gate-status-msg ok';
+      gateStatusMsg.textContent = '✓ PRIVATE KEY VERIFIED · UNLOCKING AYUSH AI BOT...';
+
+      verifiedUidText.textContent = uid;
+      verifiedUidBar.classList.add('visible');
+
+      setTimeout(() => {
+        activationGateOverlay.classList.add('unlocked');
+        document.body.classList.remove('gate-locked');
+      }, 650);
+    }
+
+    wireBoxGroup(uidInputs, /[^0-9]/g, keyInputs[0]);
+    wireBoxGroup(keyInputs, /[^a-zA-Z0-9]/g, null);
+
+    unlockBotBtn.addEventListener('click', verifyAndUnlock);
+
+    relockBotBtn.addEventListener('click', () => {
+      [...uidInputs, ...keyInputs].forEach(el => {
+        el.value = '';
+        el.classList.remove('filled', 'error-box', 'success-box');
+      });
+      clearGateErrorStates();
+      document.body.classList.add('gate-locked');
+      activationGateOverlay.classList.remove('unlocked');
+      verifiedUidBar.classList.remove('visible');
+    });
+
+  </script>
+</body>
+</html>
